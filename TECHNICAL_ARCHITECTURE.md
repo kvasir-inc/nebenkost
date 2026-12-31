@@ -27,7 +27,7 @@ flowchart TD
     subgraph X["Confidence-Gated Extractor (never guesses)"]
         B1["VLM/OCR extraction →\nsupplier, period, amount, cost category,\nmeter delta, lease clause fields"]
         B2{"confidence"}
-        B3["≥0.93 → auto-post"]
+        B3["≥0.93 → auto-post with provenance"]
         B4["0.80–0.92 → batched: ≤3 questions/yr,\nplain-language, per building"]
         B5["<0.80 → blocked, field-precise error"]
     end
