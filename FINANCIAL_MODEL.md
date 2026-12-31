@@ -1,7 +1,10 @@
 # NebenkoST — FINANCIAL_MODEL.md
+
+> **⚠️ POST-AUDIT STATUS: KILLED / ARCHIVED (Kill #14 of 15 — Post-Audit Score `71.0 / 135.0`, `D3 Moat = 3/10` Auto-Kill).** **Every figure in this model is an `[UNVALIDATED HYPOTHESIS]`** — `0` audits run, `0` customers, no measured churn, no measured conversion. The model is retained solely as a corrected planning artifact; the `kostenklar.ch` competitive anchor (§2.2) is the post-audit-corrected row that killed the concept.
+
 **Repo:** `kvasir-inc/nebenkost` · **Document class:** Institutional-grade financial model · **Date:** December 2026
 **Companion documents:** `README.md`, `BUSINESS_PLAN.md`, `VALUE_PROPOSITION.md`, `MARKET_POTENTIAL.md`, `TECHNICAL_ARCHITECTURE.md`, `WARGAMING_CONSENSUS.md`
-**Tagging:** `[E]` = empirical, externally verifiable benchmark (source named) · `[A]` = modeled assumption, sensitivity-tested below.
+**Tagging:** `[E]` = empirical, externally verifiable benchmark (source named) · `[A]` = modeled assumption, sensitivity-tested below · **`[UNVALIDATED HYPOTHESIS]` = every modeled output below**.
 
 ---
 
@@ -30,8 +33,8 @@ Bootstrap capital requirement: **< CHF 3,500** total pre-revenue (§7). Annual-u
 
 | Tier | Price | Scope |
 |---|---|---|
-| **Free Pre-Check Funnel** | **CHF 0** | Unbranded diagnostic: *"Test what tenant AI checkers flag in a Nebenkostenabrechnung"* — anonymous scan shows *that/how many* issues exist, no letter, no document output. **Deliberately refuses the €1.99/CHF 9.90 tenant-letter price war** `[E; nebenkosten.guru/ch €1.99; mietcheck-app.ch CHF 9.90; mietchecker.app €7.99–9.99 — 8+ live Swiss/German AI tenant checkers, Dec 2026]`. Sells nothing to tenants; routes self-managing landlords to the production tool. |
-| **Solo Landlord** | **CHF 89/yr** | 1–2 units. Annual NKA run: invoice/photo ingestion → deterministic **OR Art. 257a–g / VMWG** allocation engine → per-tenant cited PDF + **Adversarial "Tenant-AI-Proof" Pre-Send Audit** (re-attacks the draft against public tenant-AI rule sets → Audit-Pass Seal) + **Tenant Proof Portal** + **QR-bill** settlement. |
+| **Free Pre-Check Funnel** | **CHF 0** | Unbranded diagnostic: *"Test what tenant AI checkers flag in a Nebenkostenabrechnung"* — anonymous scan shows *that/how many* issues exist, no letter, no document output. **Deliberately refuses the tenant-letter price war** (Swiss-law tools at CHF 9.90–29: `kostenklar` CHF 29 CHECK, `veriloc` CHF 9.90, `mietkosten` CHF 19.90, `nebenkostenpruefen` CHF 29; **German-law** tools `nebenkosten.guru` €1.99, `nebify` €24.90; 8+ live checkers, Dec 2026). Sells nothing to tenants; routes self-managing landlords to the production tool. |
+| **Solo Landlord** | **CHF 89/yr** | 1–2 units. Annual NKA run: invoice/photo ingestion → deterministic **OR Art. 257a–g / VMWG** allocation engine → per-tenant cited PDF + **Pre-Send Ruleset Verification check** (bounded **Ruleset Verification Report** — no compliance guarantee, no third-party equivalence) + **Tenant Proof Portal** + **QR-bill** settlement. |
 | **Portfolio Landlord** | **CHF 149/yr** | Up to 10 units. Everything in Solo **+ `camt.053` Akonto-payment reconciliation**, **year-round OR Art. 269d `Referenzzins` / CPI rent-adjustment watch** (quarterly cantonal reference-rate monitoring + official cantonal form pre-fill + 1-tap approval), multi-property history & year-over-year cost-driver comparison. |
 | **Plus Landlord** | **CHF 219/yr** | 11–20 units. Portfolio scope + per-building cost-center split, proration across mid-year tenant changes, consolidated audit trail export for the Steuererklärung/Verwaltungsrat. |
 
@@ -41,14 +44,14 @@ Bootstrap capital requirement: **< CHF 3,500** total pre-revenue (§7). Annual-u
 
 | Competitor | Price | What they are | NebenkoST's wedge |
 |---|---|---|---|
-| **kostenklar.ch** (CH, live) | **CHF 120/yr Pro** (unlimited Abrechnungen), CHF 9 one-off per Abrechnung; early-access; manual data entry; DE-only | Direct occupant of the two-sided design — proves the category and **caps our price ceiling** | AI invoice ingestion (vs. manual typing), deterministic OR/VMWG engine with in-document citations, **bank-sync + Referenzzins engine + Tenant Proof Portal + QR-bill** (all absent at Kostenklar), **FR/IT from day 1** (Romandie/Ticino unserved) `[E; kostenklar.ch/preise, Dec 2026]` |
+| **kostenklar.ch** (CH, live) | **CHF 0** (calculation + check) / **CHF 9** per settlement / **CHF 120 per yr Pro** (multiple properties, unlimited settlements, multi-property history) / **CHF 29** tenant-side CHECK; **automated invoice field extraction, allocation keys, automatic `Akonto` reconciliation, automatic Swiss-law checks, PDF export** — post-audit corrected; DE-only UI | **Direct overlap on the core workflow — post-audit Kill #14 trigger.** The prior row ("manual data entry", "no Akonto reconciliation") was wrong. Residual deltas (live bank-sync, FR/IT, contract-aware 269d engine) were judged too thin for a `D3 ≥ 4` moat |`[E; kostenklar.ch/vermieter + /preise, Dec 2026 — post-audit verified]` |
 | **Mietpult** | CHF 49 one-off / CHF 89–249/yr | Print/PDF-era licence, no bank sync, no AI, no portal | We sell *staying compliant against tenant AI*, not a one-time document |
 | **Fairwalter** (W&W-owned) | **CHF 348+/yr** (CHF 29/mo), 12-month lock, demo-gated | Professional-verwaltung-adjacent suite | They up-priced away from the 1–10-unit self-serve landlord; we own the segment they reject |
 | **VermieterNavi** | CHF 390 one-time + CHF 90–290 modules | Desktop-era licensing | Subscription beats shelfware for annual statutory cycles |
 | **Traditional property managers** | **CHF 150–400/unit/yr** `[E; R1 market research]` | Full outsourcing incl. human dunning | For the micro-landlord, we are 8–30x cheaper per unit with better dispute-proofing |
-| **Tenant-side AI checkers** (8+ live) | CHF 0–29.90 | The *demand generator*: every sloppy Excel NKA now gets flagged within 30 days | Our **Tenant-AI-Proof Pre-Send Audit** is the only product *built against* this attack surface — the flood of tenant tools is our sales force |
+| **Tenant-side AI checkers** (8+ live; Swiss-law tools CHF 0–29: `kostenklar` CHF 0/29, `veriloc` CHF 9.90, `mietkosten` CHF 19.90, `nebenkostenpruefen` CHF 29, `reklamiere` free/CHF 79 PRO, `lawgo` CHF 29; **German-law tools** `nebenkosten.guru` €1.99, `nebify` €24.90) | The *demand generator*: every sloppy Excel NKA can now be machine-flagged by tenants | The **Pre-Send Ruleset Verification check** was designed against this attack surface — but post-audit: no third-party-tool equivalence is claimable, and the bounded RVR needs independent *Fachanwalt SAV Mietrecht* review |
 
-**Pricing logic `[A]`:** Portfolio tier at CHF 149/yr = ~2.1x Kostenklar Pro but replaces 20–60 hrs of manual work/yr and produces a *dispute-hardened* artifact — for a landlord facing one 30-day Widerspruch cycle, the differential vs. one successful tenant contest (typical CHF 400–1,500 back-payment swing) is 3–10x the subscription. Annual billing aligns cash with the statutory cycle that regenerates **every year by law** (OR 257a).
+**Pricing logic `[A]` — `[UNVALIDATED HYPOTHESIS]`, and the premise the audit falsified:** the Portfolio tier at CHF 149/yr ≈ 2.1x Kostenklar Pro was justified by "replaces 20–60 hrs of manual work/yr and produces a *dispute-hardened* artifact" for a landlord facing one 30-day Widerspruch cycle. **Post-audit: kostenklar is not manual** (automated extraction + `Akonto` reconciliation), and the "30-day Widerspruch cycle" framing rested on the false `OR 257d` premise. What remains true: annual billing aligns cash with the statutory cycle that regenerates **every year by law** (OR 257a) — necessary, but not sufficient to save the moat.
 
 ---
 
@@ -59,9 +62,9 @@ Bootstrap capital requirement: **< CHF 3,500** total pre-revenue (§7). Annual-u
 | Component | Solo (89) | Portfolio (149) | Plus (219) |
 |---|---:|---:|---:|
 | OCR/multimodal LLM extraction of annual invoices (10–40 supplier bills/photos; confidence-gated; batch API, small-model first) | 2.20 | 3.60 | 5.20 |
-| Tenant-AI-Proof Pre-Send Audit pass (LLM re-attack of draft against tenant-rule corpus) | 0.80 | 1.20 | 1.80 |
+| Tenant-Ruleset-Verification pass (deterministic re-check of draft against the internal Swiss-law ruleset — bounded RVR output) | 0.80 | 1.20 | 1.80 |
 | `camt.053` parsing + reconciliation compute (Portfolio/Plus) | — | 0.50 | 0.90 |
-| Referenzzins watch (4 quarterly cantonal rate checks + form pre-fill) | — | 0.60 | 0.60 |
+| BWO reference-rate watch (4 quarterly rate checks + form pre-fill) | — | 0.60 | 0.60 |
 | Swiss-hosted storage of settlement artifacts + tenant portal (variable slice) | 0.90 | 1.30 | 1.90 |
 | QR-bill generation (deterministic, ~CHF 0.01/settlement) | 0.10 | 0.15 | 0.25 |
 | Transactional e-mail (tenant portal invitations, deadline notices) | 0.30 | 0.40 | 0.60 |
@@ -88,8 +91,8 @@ Bootstrap capital requirement: **< CHF 3,500** total pre-revenue (§7). Annual-u
 ## 4. Seasonality & Cashflow Curve
 
 ### 4.1 The statutory calendar is the demand calendar `[E; OR 257a/VMWG cycle]`
-- **Q1–Q2 (Jan–Jun): ~65% of new annual billings.** Landlords receive the annual settlement duty + tenants contest within 30 days; press waves (Finanztip/K-Geld/Beobachter NKA checklists every winter) + 43,000+ Schlichtungsverfahren/yr backdrop `[E; BWO via nebenkostenpruefen.ch]` drive peak SEO intent exactly when our funnel converts.
-- **Q3–Q4 (~35%): SNB/`Referenzzins` wave.** Cantonal reference rates are re-published quarterly; Q3–Q4 rate movements trigger Mietzinsanpassung evaluations (Portfolio tier) — our built-in re-engagement hook that fights off-season churn and sells the Portfolio upgrade (`[A]` anchored on quarterly publication cadence `[E; cantonal reference-rate cycles]`).
+- **Q1–Q2 (Jan–Jun): ~65% of new annual billings** `[UNVALIDATED HYPOTHESIS]`. Landlords face the annual settlement duty; press waves (Finanztip/K-Geld/Beobachter NKA checklists every winter) drive peak SEO intent exactly when the funnel would convert. **Post-audit correction: there is no 30-day tenant contest clock** (`OR 257d` is payment arrears, not settlement contests), and BWO statistics show Nebenkosten is a minority Schlichtungsverfahren topic (1,187 completions in 2024; 619 in H1 2025) — the seasonal-demand framing rests on the statutory production duty, not on dispute volume.
+- **Q3–Q4 (~35%): BWO/`Referenzzins` wave.** The **BWO** re-publishes the *hypothekarischer Referenzzinsatz* quarterly (Mar/Jun/Sep/Dec, `Art. 12a VMWG` / `Zinssatzverordnung`); Q3–Q4 rate movements trigger Mietzinsanpassung evaluations (Portfolio tier) — the built-in re-engagement hook that fights off-season churn and sells the Portfolio upgrade (`[A]` anchored on quarterly publication cadence `[E; BWO publication cycle]`).
 - **Cash smoothing by design:** annual upfront billing converts the Q1–Q2 signup surge into cash covering the *full year* of COGS+overhead — worst-month cash position positive from M3 `[A; modeled]`. No revenue is recognized on unearned billings in the management accounts; founder profit accrues evenly.
 
 ### 4.2 Churn curve (annual renewal product)
@@ -124,7 +127,7 @@ Bootstrap capital requirement: **< CHF 3,500** total pre-revenue (§7). Annual-u
 
 ## 6. 36-Month P50 Base Case & P25 Stress-Test
 
-### 6.1 P50 billings build (landlord-years sold per year)
+### 6.1 P50 billings build (landlord-years sold per year) — `[UNVALIDATED HYPOTHESIS]`
 
 | | Billings | Composition | Revenue (blended ARPU) |
 |---|---:|---|---:|
@@ -231,7 +234,7 @@ Dominant sensitivities: (1) funnel conversion vs. free-checker commoditization, 
 ---
 
 ## 11. Cross-Links to Sibling Documents
-- [`README.md`](README.md) — product overview & the tenant-AI-proof positioning
+- [`README.md`](README.md) — product overview & the ruleset-verified positioning
 - [`BUSINESS_PLAN.md`](BUSINESS_PLAN.md) — scope firewalls (no STWEG/Mahnwesen/commercial), legal boundary, roadmap
 - [`VALUE_PROPOSITION.md`](VALUE_PROPOSITION.md) — dispute-hardening value math & the Adversarial Pre-Send Audit
 - [`MARKET_POTENTIAL.md`](MARKET_POTENTIAL.md) — landlord TAM/SAM/SOM & teardowns (kostenklar.ch, Mietpult, Fairwalter, tenant-checker flood)

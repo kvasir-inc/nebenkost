@@ -1,15 +1,17 @@
 # `nebenkost` — Technical Architecture
-**kvasir-inc/nebenkost · Tenant-AI-Proof, Quadrilingual Swiss Landlord Settlement (`Nebenkostenabrechnung` / `Décompte de charges`) & `Referenzzins` Compliance Autopilot**
-Owner: IT Architect · Status: Consensus-locked (5/5, Mean 91.2/135.0) · v1.0, 2026-12-31
+**kvasir-inc/nebenkost · Ruleset-Verified, Quadrilingual Swiss Landlord Settlement (`Nebenkostenabrechnung` / `Décompte de charges`) & `Referenzzins` Compliance Autopilot** *(concept — killed by post-audit, Kill #14)*
+Owner: IT Architect · Status: **Post-audit corrected & archived** (wargame consensus was 5/5 at 91.2/135.0; post-audit 71.0/135.0, D3 = 3) · v1.1, 2026-12-31
 
-> Design contract: **the settlement PDF is produced by pure, versioned Swiss-statutory code — never by an LLM.** AI extracts, classifies, heals, translates, and attacks drafts; it never invents an amount, a rule, or a legal citation. Every number in the output traces to a source document hash and a rule-pack version.
+> Design contract: **the settlement PDF is produced by pure, versioned Swiss-statutory code — never by an LLM.** AI extracts, classifies, heals, translates, and re-checks drafts; it never invents an amount, a rule, or a legal citation. Every number in the output traces to a source document hash and a rule-pack version.
+>
+> **Post-audit rename & scope bound:** the customer-facing artifact is the **Ruleset Verification Report (RVR)** — ruleset version, deterministic checks run, input document hashes, timestamp, explicit limitations. It replaces the former "Audit-Pass Seal" / "Tenant-AI-Proof" naming everywhere. The RVR asserts *only* what our own deterministic checks covered; **no legal-compliance guarantee and no equivalence with third-party proprietary tenant-AI tools**; any public assurance positioning is gated on independent *Fachanwalt SAV Mietrecht* review (`UWG Art. 3` risk). Post-audit legal corrections are applied to the deadline logic (§3) and the rate source (§5).
 
 ---
 
 ## 1. Architectural Philosophy
 
 1. **Pure-code statutory engine.** OR Art. 257a–g, the VMWG (cost-catalogue + allocation rules), and OR Art. 269d (rent-adjustment form duties) are encoded as **versioned rule packs** (`law/or257@1.2.0`), hardcoded allow-lists of umlagefähige positions, and deterministic allocation math. A wrong rule is a bug with a fix and a changelog — not a hallucination with an apology.
-2. **Adversarial "Tenant-AI-Proof" verifier.** Because 8+ free/€1.99 tenant-AI checkers audit every settlement within seconds of receipt, the pipeline *simulates the adversary*: a deterministic checker implementing the same rule classes the public tools apply re-attacks every draft. Only drafts that pass all checks get the **Audit-Pass Seal** (rule-pack ID stamped on the PDF).
+2. **Adversarial pre-send verifier with a bounded report.** Because 8+ free/cheap tenant-AI checkers audit every settlement within seconds of receipt, the pipeline *simulates the adversary*: a deterministic checker implementing our codified Swiss-law rule classes re-checks every draft. Drafts that pass all checks get the **Ruleset Verification Report** (rule-pack version, checks run, input hashes, timestamp, limitations stamped on the PDF) — **an internal-QA record, not a compliance certificate or third-party equivalence claim**.
 3. **"Never guesses" extraction discipline.** Ambiguity is a *product feature*: the extractor batches questions (≤ 3 per landlord per year) instead of filling gaps. Low-confidence extraction blocks, never auto-completes — this is the anti-dispute guardrail that kills the liability furnace other NKA tools walk into.
 4. **Mobile-first capture, bank-verified reconciliation.** The landlord's annual session is: photograph utility bills + basement meters, drag in `camt.053/054` for Akonto payments, confirm keys, approve. Everything else is autonomous.
 5. **Quadrilingual from day 1 (DE/FR/IT/EN).** Romandie (décompte de charges, Arca-class expectations) and Ticino (conguaglio) are first-class: cantonal form schemas and terminology packs are data, not code forks.
@@ -27,9 +29,9 @@ flowchart TD
     subgraph X["Confidence-Gated Extractor (never guesses)"]
         B1["VLM/OCR extraction →\nsupplier, period, amount, cost category,\nmeter delta, lease clause fields"]
         B2{"confidence"}
-        B3["≥0.93 → auto-post with provenance"]
+        B3["0.93 or higher → auto-post with provenance"]
         B4["0.80–0.92 → batched: ≤3 questions/yr,\nplain-language, per building"]
-        B5["<0.80 → blocked, field-precise error"]
+        B5["below 0.80 → blocked, field-precise error"]
     end
     subgraph C["Deterministic Allocation & Proration Engine"]
         C1["Allow-list filter (VMWG/OR 257a):\nunbilled position → warning banner\nin the user's own document"]
@@ -37,10 +39,10 @@ flowchart TD
         C3["Day-exact proration:\nmove-in/out, vacancy-to-landlord rule,\nrappengenau 0.05 CHF rounding"]
         C4["Cantonal schemas:\nVaud chauffage-variables, Geneva\nforms, heat fixed/variable split\nper building Heizkostenreglement"]
     end
-    subgraph V["Adversarial Pre-Send Tenant-AI Checker"]
-        D1["Rule packs mirroring public\nAI-checker classes: OR 257a legality,\nVMWG key limits, period correctness,\nproportionality, formal criteria"]
+    subgraph V["Pre-Send Ruleset Verification Checker"]
+        D1["Rule packs of our own Swiss-law\nrule classes: OR 257a legality,\nVMWG key limits, period correctness,\nproportionality, formal criteria"]
         D2{"all checks pass?"}
-        D3["Audit-Pass Seal\n(law-pack version stamped)"]
+        D3["Ruleset Verification Report\n(rule-pack version, checks run,\ninput hashes, timestamp, limitations)"]
         D4["Draft returned with\nfix-list, not sent"]
     end
     subgraph OUT["Delivery"]
@@ -108,11 +110,14 @@ CREATE TABLE settlement_line (
 
 CREATE TABLE settlement (
   id uuid PK, building_id uuid NOT NULL, period jsonb,
-  status text CHECK (status IN ('draft','audit_failed','audit_passed','sent')),
-  rule_pack_version text, seal_id uuid, sent_at timestamptz,
-  -- 5-year Verjährung clock materialized here:
-  contest_deadline date GENERATED ALWAYS AS (sent_at::date + 30) STORED,
-  limitation_date date GENERATED ALWAYS AS (sent_at::date + interval '5 years')::date STORED
+  status text CHECK (status IN ('draft','verification_failed','verification_passed','sent')),
+  rule_pack_version text, report_id uuid, sent_at timestamptz,
+  -- Post-audit legal correction: NO statutory contest deadline exists (OR 257d is
+  -- payment arrears, not settlement contests). Clocks tracked are contractual and
+  -- limitation clocks only:
+  limitation_date date GENERATED ALWAYS AS (sent_at::date + interval '5 years')::date STORED,  -- OR 128 Ziff. 1 (periodic claims)
+  enrichment_reclaim_relative date GENERATED ALWAYS AS (sent_at::date + interval '3 years')::date STORED,  -- OR 67 Abs. 1 (from discovery; 10-yr absolute)
+  saldovereinbarung_deadline date              -- ONLY if the lease contains a 30-day Saldovereinbarung (BGer 4C.24/2002)
 );
 
 CREATE TABLE rent_contract (
@@ -127,21 +132,21 @@ CREATE TABLE rent_contract (
 
 ---
 
-## 4. Adversarial Pre-Send "Tenant-AI-Proof" Verifier
+## 4. Pre-Send Ruleset Verification (bounded report, no assurance overclaim)
 
-The checker is a **deterministic rule engine** (`tenantai/checks@0.x`) whose rule packs are curated from the public checker classes (`nebenkostenpruefen.ch`, `mietkosten.ch`, `nebenkosten.guru`, LAWGO checklists — all testable without their code, from published rule sets):
+The checker is a **deterministic rule engine** (`ruleset/checks@0.x`) whose rule packs encode **our own Swiss-law rule classes** (published OR/VMWG checklists and case law — testable without third-party code; **no equivalence with proprietary tenant-AI tools is claimed or implied**):
 
 | Check class | Deterministic implementation |
 |---|---|
-| Legality per position | Position ∈ VMWG/OR 257a allow-list **and** named in lease clause extraction result; else banner + seal refused |
+| Legality per position | Position ∈ VMWG/OR 257a allow-list **and** named in lease clause extraction result; else banner + report refused |
 | Contractual basis | Cost position maps to a lease-clause allocation clause or standard VMWG catalogue entry with citation |
 | Period correctness | Invoice period ⊆ Abrechnungsperiode; partial periods pro-rated day-exact |
 | Proportionality | Key total = 100% ± rounding; no position allocated to vacated months |
-| Formal criteria | Landlord identity, period, itemized positions with amounts, Belegeinsicht offer, **30-day Widerspruch window (OR 257d)** printed |
+| Formal criteria | Landlord identity, period, itemized positions with amounts, **Belegeinsicht offer (OR Art. 257b Abs. 2 — cannot be time-limited)**. **No "30-day Widerspruch window" is printed: `OR Art. 257d` governs payment arrears, and no statutory settlement-contest deadline exists** (post-audit correction; Mieterinnen- und Mieterverband Merkblatt) |
 | Management-fee sanity | Verwaltung share ≤ contract cap; honoraria never allocated to tenants unless clause says so |
 | Heat/water math | Fixed/variable split consistent with building reglement; meter sums reconcile to invoice totals ± declared losses |
 
-**Seal semantics:** `Audit-Pass Seal v(n)` = "passed rule pack X.Y.Z on date D; every line carries citations." The seal is honest about scope ("automated pre-check, not legal advice") and is the marketing artifact: tenants' AI tools *find nothing*, and the PDF shows them why.
+**RVR semantics (post-audit bounded):** `Ruleset Verification Report v(n)` = "checked against ruleset X.Y.Z on date D; every line carries citations; input documents SHA-256-hashed; checks run: [list]." The report is **explicit about its limitations**: it is an automated internal pre-check, **not legal advice, not a legal-compliance guarantee, not OCR/receipt-validity assurance, and not equivalence with any third-party proprietary tenant-AI tool**. Any public assurance positioning requires independent *Fachanwalt SAV Mietrecht* review (`UWG Art. 3` misleading-assurance risk). No pass-rate statistics existed at archive time (0 audits run).
 
 ---
 
@@ -149,14 +154,14 @@ The checker is a **deterministic rule engine** (`tenantai/checks@0.x`) whose rul
 
 ```mermaid
 flowchart LR
-    S["SNB publishes\nhypothekarischer Referenzzins"] --> W["Watcher Agent\ndiffs official feed"]
+    S["BWO publishes\nhypothekarischer Referenzzinsatz\n(quarterly, Art. 12a VMWG)"] --> W["Watcher Agent\ndiffs official BWO feed"]
     B["BFS publishes LIK\ndelta (contract-enabled)"] --> W
-    W --> M["Per-lease engine (pure code):\nmax Δ% of net rent per OR 269d/b;\nCPI pass-through only if contract allows;\nreservation (Vorbehalt) arithmetic;\nearliest permissible date\n(notice period, cantonal form duty)"]
+    W --> M["Per-lease engine (pure code):\nmax Δ% of net rent per OR 269d/b from\nthe lease's baseline BWO reference rate;\nCPI pass-through only if contract allows;\nreservation (Vorbehalt) arithmetic;\nearliest permissible date\n(notice period, cantonal form duty)"]
     M --> F["Official cantonal form pre-fill\n(Art. 269d OR Formular where mandated)\n+ change letter in 4 languages"]
     F --> U["Mobile 1-tap approval;\nuser signs & sends — we never send"]
 ```
 
-- **Watcher:** zero-scrape by preference (SNB/BFS official feeds + a curated diff agent over press/BWO sources); any source format change is a P2 healing event, not a data incident.
+- **Watcher:** zero-scrape by preference (**BWO/BFS official feeds** — the BWO publishes the authoritative *hypothekarischer Referenzzinsatz*; the SNB only surveys bank data on BWO's behalf — plus a curated diff agent over press sources); any source format change is a P2 healing event, not a data incident.
 - **Per-lease math** respects the contract's baked-in reference rate, indexed-clause flags, and accumulated `Vorbehalt`; the UI shows the *entire* computation chain before approval, and every generated letter embeds the same calculation trace ID the support agent later cites.
 - **Scope guard:** the product computes and pre-fills; **the user always reviews, signs, and sends.** No automated dispatch of rent increases — this keeps us on the "calculation software" side of the line the Business Analyst defined in Round 1.
 
@@ -186,7 +191,7 @@ flowchart LR
 
 **Shared modules:** file-ingest + sha256 dedup; camt.053/054 parser + QRR matching; confidence-gated VLM/OCR extraction service; Swiss QR-bill + PDF/A generator; BullMQ fabric; Paddle MoR; auth/tenancy; Swiss-hosted Postgres; l10n pipeline; support-agent runtime; healing-agent runtime with golden-regression CI.
 
-**NebenkoST-specific:** allocation/proration engine, statutory rule packs, adversarial checker, tenant Proof Portal, Referenzzins engine, cantonal form schemas.
+**NebenkoST-specific:** allocation/proration engine, statutory rule packs, ruleset-verification checker, tenant Proof Portal, Referenzzins engine, cantonal form schemas.
 
 **Stack:** identical to the sibling repo (TypeScript / Next.js / Drizzle / Postgres 16 / BullMQ / object storage / Paddle / PWA capture) — two deployables, one platform repo with shared packages (`@kvasir/ingest`, `@kvasir/qrbill`, `@kvasir/agents`).
 
@@ -197,9 +202,9 @@ flowchart LR
 | 3 | Lease-clause + utility-invoice extraction, confidence gate, question ledger | ≤3 questions enforced; block path proven |
 | 4 | Allocation engine v1 (keys, allow-list, day-exact proration, rappen math) | Golden settlement fixtures match to the rappen |
 | 5 | Meter capture (photo → delta with plausibility check) + heat split logic | VD/GE fixture settlements pass |
-| 6 | Adversarial checker rule packs v1 + Seal | Checker catches 12 seeded defect settlements |
+| 6 | Ruleset-verification checker rule packs v1 + bounded RVR | Checker catches 12 seeded defect settlements |
 | 7 | Cited PDF + Tenant Proof Portal + QR-bill output | Tenant link shows line-by-line drill-down |
-| 8 | Referenzzins engine + SNB watcher + cantonal form pre-fill | Snapshot test on last 4 SNB decisions |
+| 8 | Referenzzins engine + BWO feed watcher + cantonal form pre-fill | Snapshot test on last 4 BWO quarterly publications |
 | 9 | Quadrilingual pass (FR/IT full flow) + funnel domain with firewall tests | FR + IT golden settlements render; CI firewall test green |
 | 10 | Agents 1–4 wired; Q1 batch-scaling load test (5k buildings); 50-settlement pilot audit | Pilot error-rate ≤ 2%; load test within budget |
 
