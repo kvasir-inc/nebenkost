@@ -30,6 +30,99 @@ The demand datum behind those tools is not hype:
 
 **Quadrilingual from day 1 (DE/FR/IT/EN).** This is the strategic wedge: nearly every Swiss landlord-side tool is German-only. Romandie's *décompte de charges* — with **Vaud/Geneva strict cantonal forms** — is served today only by demo-gated pro régie software at CHF 800+/yr. Ticino's small-landlord segment is effectively unaddressed. One engine, three language markets, zero German-first competitor can cheaply follow.
 
+## System & Business Schemas
+
+### 1. High-Level Logical Architecture
+
+Pure cloud-native SaaS hosted in Switzerland (`revDSG` / `nFADP` aligned), enforcing strict domain and database isolation between the unbranded free diagnostic funnel and the deterministic landlord settlement platform.
+
+<!-- GitHub Mermaid target: v12.3.0 (checked 2026-12-22; baseline) -->
+```mermaid
+flowchart TB
+    subgraph FunnelSurface["Isolated Acquisition Surface (Separate Domain)"]
+        FreeScanner(["Unbranded CHF 0 NKA Pre-Check Scanner"])
+    end
+
+    subgraph ClientSurfaces["Landlord & Tenant Surfaces (DE / FR / IT / EN)"]
+        LandlordWeb(["Landlord Web Workspace"])
+        MobileCapture(["Mobile PWA (Snap Bills & Basement Meters)"])
+        ProofPortal(["Read-Only Tenant Proof Portal + QR-Bill"])
+    end
+
+    subgraph CloudCH["Swiss Cloud SaaS Core (Scale-to-Zero Containers)"]
+        Gateway["HTTPS API, Auth & 1-20 Unit Scope Gate"]
+        Extractor["Confidence-Gated Intake (camt.053 Akonto + Utility PDFs / Photos)"]
+        StatEngine["Deterministic Statutory Engine (OR Art. 257a-g, VMWG, Integer-Rappen Proration)"]
+        AdvAudit["Adversarial Pre-Send Checker (Simulates Public Tenant-AI Rules)"]
+        RefEngine["Contract-Aware OR Art. 269d Engine (SNB Referenzzins & BFS CPI Watch)"]
+    end
+
+    subgraph DataCH["Swiss Data Layer (revDSG Isolated)"]
+        DocVault[("Encrypted Receipt & PDF Vault (Auto-Expiring Links)")]
+        PropDB[("Landlord Postgres DB (No Cross-Join to Funnel)")]
+        RulePacks[("Versioned Legal & Cantonal Form Packs (VD / GE / ZH / TI)")]
+    end
+
+    subgraph ExtAPIs["Stateless External Cloud Feeds & APIs"]
+        ZDRVision["Zero-Retention Vision OCR API (Extraction Only, Zero Legal Math)"]
+        SNBBFS["Public SNB & BFS Rate Feeds"]
+        Billing["Paddle MoR & TWINT (Annual Prepay Billing)"]
+    end
+
+    FreeScanner -.->|"Anon Error Stats Only (Brand Firewall)"| RulePacks
+    LandlordWeb -->|HTTPS| Gateway
+    MobileCapture -->|HTTPS| Gateway
+    Billing -->|Subscription Webhooks| Gateway
+    Gateway --> Extractor
+    Extractor --> DocVault
+    Extractor -->|OCR Request| ZDRVision
+    ZDRVision -->|Extracted Fields| Extractor
+    Extractor --> StatEngine
+    RulePacks --> StatEngine
+    StatEngine --> AdvAudit
+    AdvAudit -->|"Audit-Pass Seal + Cited PDF"| PropDB
+    PropDB -->|"Signed Expiring Token"| ProofPortal
+    SNBBFS --> RefEngine
+    RefEngine -->|"Cantonal Form Pre-Fill"| LandlordWeb
+```
+
+### 2. High-Level Business Process
+
+End-to-end self-serve lifecycle converting the 2026 Swiss tenant-AI wave into zero-CAC landlord acquisition, dispute-proof annual settlements, and year-round statutory retention (`~2.5 hrs/wk` founder ops).
+
+<!-- GitHub Mermaid target: v12.3.0 (checked 2026-12-22; baseline) -->
+```mermaid
+flowchart LR
+    subgraph S1["1. Dual-Funnel Acquisition"]
+        Search(["Winter NKA Search & Régie Overflow"]) --> PreScan["Free Unbranded Pre-Check Diagnostic (Zero Dispute Letters Sold)"]
+        PreScan -->|"Exposes Contestable Risks"| Sub["Landlord Annual Plan (CHF 89 / 149 / 219 per yr)"]
+    end
+
+    subgraph S2["2. Guided Intake (20 Min / Yr)"]
+        Sub --> Scope{"Residential 1-20 Units?"}
+        Scope -->|"No (Commercial / Over 20 / STWEG)"| Decline["Polite Scope Decline"]
+        Scope -->|Yes| Intake["Snap Bills & Meters on Mobile + Import camt.053 Akonto"]
+        Intake --> Conf{"Confidence High & Keys Clear?"}
+        Conf -->|No| BatchQ["Max 3 Plain-Language Questions (User Confirms Allocation Key)"]
+        BatchQ --> Alloc["Confirmed Canonical Inputs"]
+        Conf -->|Yes| Alloc
+    end
+
+    subgraph S3["3. Deterministic & Adversarial Gate"]
+        Alloc --> Calc["Pure-Code OR 257a / VMWG Allocation & Vacancy Absorption"]
+        Calc --> Attack{"Passes Adversarial Tenant-AI Check?"}
+        Attack -->|"Flagged Item"| Fix["Auto-Exclude Non-Billable Cost or Attach Lease Citation"]
+        Fix --> Attack
+        Attack -->|Clean| Seal["Issue Verified Audit-Pass Seal"]
+    end
+
+    subgraph S4["4. Delivery & Year-Round Retention"]
+        Seal --> Deliver["Send Per-Tenant Cited PDF + Proof Portal Link + Swiss QR-Bill"]
+        Deliver -->|"Pre-Answers Tenant AI (Avoids 30-Day Dispute)"| OffSeason["SNB Referenzzins / CPI Watch & 5-Yr Verjährung Clock"]
+        OffSeason -->|"OR 269d Form Alert + Statutory Annual Cycle"| Intake
+    end
+```
+
 ## Canonical Pricing
 
 | Tier | Price | Includes |
@@ -104,7 +197,7 @@ This is the product's answer to the 2026 inflection: we don't argue that tenant 
 | Annual | Statutory rule updates (OR/VMWG/cantonal forms), agent-drafted change reports | Founder ~1–2 reviews/year |
 | **Steady state** | | **~2.5 hrs/wk** |
 
-Counter-cyclical with `kvasir-inc/flusswächter` (flat monthly): combined portfolio ≈ 5–6 hrs/wk.
+Counter-cyclical with [`kvasir-inc/flusswaechter`](https://github.com/kvasir-inc/flusswaechter) (flat monthly): combined portfolio ≈ 5–6 hrs/wk.
 
 ## Why the Free Funnel Doesn't Cannibalize the Product
 
@@ -144,7 +237,7 @@ No product can guarantee that. What we guarantee is transparency: the seal means
 
 | File | Contents |
 |---|---|
-| [`README.md`](README.md) | This page — executive overview |
+| [`README.md`](README.md) | This page — executive overview & Mermaid architecture/process schemas |
 | [`BUSINESS_PLAN.md`](BUSINESS_PLAN.md) | Strategy, dual-funnel GTM, roadmap, risks |
 | [`VALUE_PROPOSITION.md`](VALUE_PROPOSITION.md) | Full Value Proposition Canvas (landlord + tenant), UX flow, ROI math |
 | [`MARKET_POTENTIAL.md`](MARKET_POTENTIAL.md) | TAM/SAM/SOM, competitive teardown, demand evidence |
